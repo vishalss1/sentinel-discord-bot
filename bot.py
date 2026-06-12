@@ -1,13 +1,16 @@
 from __future__ import annotations
 
 import logging
+import os
 import sys
+import threading
 from pathlib import Path
 
 import discord
 from discord.ext import commands
 
 from config import Config
+from health_server import run as run_health_server
 from services.database import DatabaseService
 
 logging.basicConfig(
@@ -70,6 +73,10 @@ def main() -> None:
     if not Config.TOKEN:
         logger.critical("DISCORD_TOKEN not set. Create a .env file from .env.example")
         sys.exit(1)
+
+    thread = threading.Thread(target=run_health_server, daemon=True)
+    thread.start()
+    logger.info("Health server started on port %s", os.environ.get("PORT", "10000"))
 
     bot = SentinelBot()
     bot.run(Config.TOKEN, log_handler=None)
