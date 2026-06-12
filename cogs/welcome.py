@@ -6,7 +6,7 @@ import discord
 from discord.ext import commands
 
 from config import Config
-from utils.embeds import sentinel_embed
+from utils.embeds import card
 
 logger = logging.getLogger("sentinel.welcome")
 
@@ -22,12 +22,13 @@ class Welcome(commands.Cog):
         if not channel or not isinstance(channel, discord.TextChannel):
             return
 
-        e = sentinel_embed(
-            "Welcome!",
-            f"Welcome to **{member.guild.name}**, {member.mention}! We're glad to have you.",
-        )
+        lines = [
+            f"Welcome to **{member.guild.name}**, {member.mention}.",
+            "",
+            f"Member #{member.guild.member_count}",
+        ]
+        e = card("Welcome", "\n".join(lines))
         e.set_thumbnail(url=member.display_avatar.url)
-        e.set_footer(text=f"Member #{member.guild.member_count}")
         await channel.send(embed=e)
         logger.info("Welcome message sent for %s", member)
 
@@ -38,12 +39,13 @@ class Welcome(commands.Cog):
         if not channel or not isinstance(channel, discord.TextChannel):
             return
 
-        e = sentinel_embed(
-            "Goodbye!",
+        lines = [
             f"{member.mention} has left **{member.guild.name}**.",
-        )
+            "",
+            f"Member #{member.guild.member_count}",
+        ]
+        e = card("Goodbye", "\n".join(lines))
         e.set_thumbnail(url=member.display_avatar.url)
-        e.set_footer(text=f"Member #{member.guild.member_count}")
         await channel.send(embed=e)
         logger.info("Goodbye message sent for %s", member)
 

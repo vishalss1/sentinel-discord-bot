@@ -1,13 +1,12 @@
 from __future__ import annotations
 
 import logging
-from datetime import datetime
 
 import discord
 from discord.ext import commands
 
 from config import Config
-from utils.embeds import sentinel_embed
+from utils.embeds import card
 
 logger = logging.getLogger("sentinel.logging")
 
@@ -23,6 +22,9 @@ class LoggingSystem(commands.Cog):
         channel = guild.get_channel(channel_id)
         return channel if isinstance(channel, discord.TextChannel) else None
 
+    def _build(self, title: str, lines: list[str]) -> discord.Embed:
+        return card(title, "\n".join(lines))
+
     @commands.Cog.listener()
     async def on_message_delete(self, message: discord.Message) -> None:
         if message.author.bot or not message.guild:
@@ -30,11 +32,17 @@ class LoggingSystem(commands.Cog):
         channel = await self._get_log_channel(message.guild)
         if not channel:
             return
-        e = sentinel_embed(
-            "Message Deleted",
-            f"**Author:** {message.author} ({message.author.id})\n**Channel:** {message.channel.mention}\n**Content:** {message.content or 'N/A'}",
-        )
-        await channel.send(embed=e)
+        lines = [
+            f"## Author",
+            f"{message.author} (`{message.author.id}`)",
+            "",
+            f"## Channel",
+            f"{message.channel.mention}",
+            "",
+            f"## Content",
+            f"```{message.content or 'N/A'}```",
+        ]
+        await channel.send(embed=self._build("Message Deleted", lines))
 
     @commands.Cog.listener()
     async def on_message_edit(self, before: discord.Message, after: discord.Message) -> None:
@@ -43,21 +51,33 @@ class LoggingSystem(commands.Cog):
         channel = await self._get_log_channel(before.guild)
         if not channel:
             return
-        e = sentinel_embed(
-            "Message Edited",
-            f"**Author:** {before.author} ({before.author.id})\n**Channel:** {before.channel.mention}\n**Before:** {before.content or 'N/A'}\n**After:** {after.content or 'N/A'}",
-        )
-        await channel.send(embed=e)
+        lines = [
+            f"## Author",
+            f"{before.author} (`{before.author.id}`)",
+            "",
+            f"## Channel",
+            f"{before.channel.mention}",
+            "",
+            f"## Before",
+            f"```{before.content or 'N/A'}```",
+            "",
+            f"## After",
+            f"```{after.content or 'N/A'}```",
+        ]
+        await channel.send(embed=self._build("Message Edited", lines))
 
     @commands.Cog.listener()
     async def on_member_join(self, member: discord.Member) -> None:
         channel = await self._get_log_channel(member.guild)
         if not channel:
             return
-        e = sentinel_embed(
-            "Member Joined",
-            f"{member.mention} ({member} | {member.id})\nCreated: {discord.utils.format_dt(member.created_at, style='R')}",
-        )
+        lines = [
+            f"{member.mention} (`{member.id}`)",
+            "",
+            f"## Account Created",
+            f"{discord.utils.format_dt(member.created_at, style='D')}",
+        ]
+        e = self._build("Member Joined", lines)
         e.set_thumbnail(url=member.display_avatar.url)
         await channel.send(embed=e)
 
@@ -66,10 +86,13 @@ class LoggingSystem(commands.Cog):
         channel = await self._get_log_channel(member.guild)
         if not channel:
             return
-        e = sentinel_embed(
-            "Member Left",
-            f"{member.mention} ({member} | {member.id})\nJoined: {discord.utils.format_dt(member.joined_at, style='R') if member.joined_at else 'Unknown'}",
-        )
+        lines = [
+            f"{member.mention} (`{member.id}`)",
+            "",
+            f"## Joined Server",
+            f"{discord.utils.format_dt(member.joined_at, style='D') if member.joined_at else 'Unknown'}",
+        ]
+        e = self._build("Member Left", lines)
         e.set_thumbnail(url=member.display_avatar.url)
         await channel.send(embed=e)
 

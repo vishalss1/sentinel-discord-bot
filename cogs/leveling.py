@@ -4,7 +4,7 @@ import discord
 from discord.ext import commands
 
 from services.xp_service import XPService
-from utils.embeds import sentinel_embed, error_embed
+from utils.embeds import card, error_card
 
 
 class Leveling(commands.Cog):
@@ -23,46 +23,49 @@ class Leveling(commands.Cog):
         member = member or ctx.author
         user = self.xp_service.db.get_user(member.id, ctx.guild.id)
         if not user:
-            await ctx.send(embed=error_embed(f"{member.mention} has no XP yet."))
+            await ctx.send(embed=error_card(f"{member.mention} has no XP yet."))
             return
 
         rank = self.xp_service.db.get_rank(member.id, ctx.guild.id) or 0
-        total_xp = user["xp"]
         current_level = user["level"]
-        xp_for_next = self.xp_service.xp_for_level(current_level + 1)
+        total_xp = user["xp"]
         xp_in_level = self.xp_service.xp_for_level(current_level)
+        xp_for_next = self.xp_service.xp_for_level(current_level + 1)
+        xp_progress = total_xp - xp_in_level
+        xp_needed = xp_for_next - xp_in_level
+        pct = min(int((xp_progress / xp_needed) * 10), 10)
+        bar = "█" * pct + "░" * (10 - pct)
 
-        e = sentinel_embed(f"Rank — {member.display_name}")
+        lines = [
+            f"## Level",
+            f"{current_level}",
+            "",
+            f"## Rank",
+            f"#{rank}",
+            "",
+            f"## XP",
+            f"{total_xp:,} / {xp_for_next:,}",
+            "",
+            f"{bar}",
+        ]
+        e = card(member.display_name, "\n".join(lines))
         e.set_thumbnail(url=member.display_avatar.url)
-        e.add_field(name="Level", value=str(current_level), inline=True)
-        e.add_field(name="Rank", value=f"#{rank}", inline=True)
-        e.add_field(
-            name="XP",
-            value=f"{total_xp} / {xp_for_next + total_xp}",
-            inline=False,
-        )
-        e.add_field(
-            name="Progress",
-            value=f"{total_xp - xp_in_level} / {xp_for_next - xp_in_level} XP to next level",
-            inline=False,
-        )
         await ctx.send(embed=e)
 
     @commands.command(name="leaderboard")
     async def leaderboard(self, ctx: commands.Context) -> None:
         rows = self.xp_service.db.get_leaderboard(ctx.guild.id, limit=10)
         if not rows:
-            await ctx.send(embed=error_embed("No data on the leaderboard yet."))
+            await ctx.send(embed=error_card("No data on the leaderboard yet."))
             return
 
-        e = sentinel_embed("Leaderboard", f"Top members in **{ctx.guild.name}**")
-        lines = []
+        entries = []
         for i, row in enumerate(rows, 1):
-            member = ctx.guild.get_member(row["user_id"])
-            name = member.display_name if member else f"Unknown ({row['user_id']})"
-            lines.append(f"**#{i}** {name} — Level {row['level']} ({row['xp']} XP)")
+            m = ctx.guild.get_member(row["user_id"])
+            name = m.mention if m else f"*Unknown ({row['user_id']})*"
+            entries.append(f"**#{i}** {name} — Level {row['level']} ({row['xp']:,} XP)")
 
-        e.description = "\n".join(lines)
+        e = card(f"Leaderboard — {ctx.guild.name}", "\n".join(entries))
         await ctx.send(embed=e)
 
 

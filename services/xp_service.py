@@ -6,6 +6,7 @@ import time
 import discord
 
 from services.database import DatabaseService
+from utils.embeds import card
 
 logger = logging.getLogger("sentinel.xp")
 
@@ -56,10 +57,6 @@ class XPService:
         if not channel:
             return
 
-        embed = discord.Embed(
-            title="Level Up!",
-            description=f"{member.mention} reached **level {level}**!",
-            color=discord.Color.dark_blue(),
-        )
-        embed.set_footer(text="Sentinel Leveling System")
+        embed = card("Level Up", f"{member.mention} reached **level {level}**!")
+        embed.set_thumbnail(url=member.display_avatar.url)
         await channel.send(embed=embed)

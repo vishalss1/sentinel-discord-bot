@@ -4,7 +4,7 @@ import discord
 from discord.ext import commands
 
 from services.ticket_service import TicketService
-from utils.embeds import error_embed
+from utils.embeds import card, error_card, success_card
 
 
 class Tickets(commands.Cog):
@@ -17,17 +17,10 @@ class Tickets(commands.Cog):
     async def ticket(self, ctx: commands.Context) -> None:
         channel = await self.ticket_service.create_ticket(ctx.author)
         if channel is None:
-            await ctx.send(
-                embed=error_embed("You already have an open ticket."),
-                delete_after=5,
-            )
+            await ctx.send(embed=error_card("You already have an open ticket."), delete_after=5)
             return
         await ctx.send(
-            embed=discord.Embed(
-                title="Ticket Created",
-                description=f"Your ticket has been created: {channel.mention}",
-                color=discord.Color.green(),
-            ),
+            embed=success_card(f"Your ticket has been created: {channel.mention}"),
             delete_after=5,
         )
 
@@ -36,10 +29,7 @@ class Tickets(commands.Cog):
     async def close(self, ctx: commands.Context) -> None:
         success = await self.ticket_service.close_ticket(ctx.channel)
         if not success:
-            await ctx.send(
-                embed=error_embed("This is not a ticket channel."),
-                delete_after=5,
-            )
+            await ctx.send(embed=error_card("This is not a ticket channel."), delete_after=5)
 
 
 async def setup(bot: commands.Bot) -> None:

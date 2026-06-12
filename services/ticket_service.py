@@ -6,6 +6,7 @@ import discord
 
 from config import Config
 from services.database import DatabaseService
+from utils.embeds import card
 
 logger = logging.getLogger("sentinel.tickets")
 
@@ -54,13 +55,14 @@ class TicketService:
 
         self.db.create_ticket(channel.id, member.id, guild.id)
 
-        embed = discord.Embed(
-            title="Ticket Created",
-            description=f"Welcome {member.mention}! A moderator will be with you shortly.\nType your issue here.",
-            color=discord.Color.dark_blue(),
-        )
-        embed.set_footer(text=f"Type {Config.PREFIX}close to close this ticket")
-        await channel.send(content=member.mention, embed=embed)
+        lines = [
+            f"Welcome, {member.mention}.",
+            "",
+            f"A moderator will be with you shortly.",
+            f"Type {Config.PREFIX}close to close this ticket.",
+        ]
+        e = card("Ticket Created", "\n".join(lines))
+        await channel.send(content=member.mention, embed=e)
         logger.info("Ticket created for %s in channel %s", member, channel.id)
         return channel
 
@@ -71,12 +73,8 @@ class TicketService:
 
         self.db.close_ticket(channel.id)
 
-        confirm_embed = discord.Embed(
-            title="Ticket Closed",
-            description="This ticket will be deleted in 5 seconds.",
-            color=discord.Color.red(),
-        )
-        await channel.send(embed=confirm_embed)
+        e = card("Ticket Closed", "This ticket will be deleted in 5 seconds.")
+        await channel.send(embed=e)
         await channel.delete(delay=5)
         logger.info("Ticket %s closed and will be deleted", channel.id)
         return True
