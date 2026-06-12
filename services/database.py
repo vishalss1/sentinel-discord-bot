@@ -38,14 +38,16 @@ class DatabaseService:
         self._execute(
             """
             CREATE TABLE IF NOT EXISTS users (
-                user_id INTEGER PRIMARY KEY,
+                user_id INTEGER NOT NULL,
                 guild_id INTEGER NOT NULL,
                 xp INTEGER DEFAULT 0,
                 level INTEGER DEFAULT 1,
-                last_xp_time REAL DEFAULT 0
+                last_xp_time REAL DEFAULT 0,
+                PRIMARY KEY (user_id, guild_id)
             )
             """
         )
+        self._migrate_users_table()
         self._execute(
             """
             CREATE TABLE IF NOT EXISTS tickets (
@@ -60,6 +62,30 @@ class DatabaseService:
         )
         self.conn.commit()
         logger.info("Database tables initialized")
+
+    def _migrate_users_table(self) -> None:
+        info = self._fetchall("PRAGMA table_info(users)")
+        pk_cols = [row["name"] for row in info if row["pk"]]
+        if pk_cols == ["user_id"]:
+            self._execute("ALTER TABLE users RENAME TO users_old")
+            self._execute(
+                """
+                CREATE TABLE users (
+                    user_id INTEGER NOT NULL,
+                    guild_id INTEGER NOT NULL,
+                    xp INTEGER DEFAULT 0,
+                    level INTEGER DEFAULT 1,
+                    last_xp_time REAL DEFAULT 0,
+                    PRIMARY KEY (user_id, guild_id)
+                )
+                """
+            )
+            self._execute(
+                "INSERT INTO users (user_id, guild_id, xp, level, last_xp_time) "
+                "SELECT user_id, guild_id, xp, level, last_xp_time FROM users_old"
+            )
+            self._execute("DROP TABLE users_old")
+            logger.info("Migrated users table to composite primary key")
 
     # ---- User / XP methods ----
 
