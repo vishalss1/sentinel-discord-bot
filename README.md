@@ -36,7 +36,7 @@ A production-quality Discord moderation and utility bot built with Python and di
 
 ## Setup
 
-1. Copy `.env.example` to `.env` and fill in your values:
+1. Fill in your values in the .env file:
 
 ```env
 DISCORD_TOKEN=your_bot_token_here
