@@ -18,7 +18,7 @@ def _parse_int(key: str) -> int | None:
 
 class Config:
     TOKEN: str = os.getenv("DISCORD_TOKEN", "")
-    PREFIX: str = os.getenv("COMMAND_PREFIX", "!")
+    PREFIX: str = os.getenv("COMMAND_PREFIX", "$")
     WELCOME_CHANNEL_ID: int | None = _parse_int("WELCOME_CHANNEL_ID")
     LOG_CHANNEL_ID: int | None = _parse_int("LOG_CHANNEL_ID")
     TICKET_CATEGORY_ID: int | None = _parse_int("TICKET_CATEGORY_ID")

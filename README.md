@@ -18,7 +18,7 @@ A production-quality Discord moderation and utility bot built with Python and di
 
 ```env
 DISCORD_TOKEN=your_bot_token_here
-COMMAND_PREFIX=!
+COMMAND_PREFIX=$
 WELCOME_CHANNEL_ID=
 LOG_CHANNEL_ID=
 TICKET_CATEGORY_ID=
@@ -72,25 +72,25 @@ sentinel-discord-bot/
 
 ## Commands
 
-All commands use the configured prefix (`!` by default).
+All commands use the configured prefix (`$` by default).
 
 | Command       | Description                |
 |---------------|----------------------------|
-| `!ping`       | Bot latency                |
-| `!help`       | Command list               |
-| `!userinfo`   | User details               |
-| `!serverinfo` | Server details             |
-| `!avatar`     | User avatar                |
-| `!kick`       | Kick a member              |
-| `!ban`        | Ban a member               |
-| `!unban`      | Unban a user               |
-| `!mute`       | Mute a member              |
-| `!unmute`     | Unmute a member            |
-| `!purge`      | Bulk delete messages       |
-| `!rank`       | Your XP and level          |
-| `!leaderboard`| Top members by XP          |
-| `!ticket`     | Create a support ticket    |
-| `!close`      | Close current ticket       |
-| `!8ball`      | Ask the magic 8-ball       |
-| `!coinflip`   | Flip a coin                |
-| `!meme`       | Random meme                |
+| `$ping`       | Bot latency                |
+| `$help`       | Command list               |
+| `$userinfo`   | User details               |
+| `$serverinfo` | Server details             |
+| `$avatar`     | User avatar                |
+| `$kick`       | Kick a member              |
+| `$ban`        | Ban a member               |
+| `$unban`      | Unban a user               |
+| `$mute`       | Mute a member              |
+| `$unmute`     | Unmute a member            |
+| `$purge`      | Bulk delete messages       |
+| `$rank`       | Your XP and level          |
+| `$leaderboard`| Top members by XP          |
+| `$ticket`     | Create a support ticket    |
+| `$close`      | Close current ticket       |
+| `$8ball`      | Ask the magic 8-ball       |
+| `$coinflip`   | Flip a coin                |
+| `$meme`       | Random meme                |

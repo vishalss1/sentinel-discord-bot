@@ -59,7 +59,7 @@ class TicketService:
             description=f"Welcome {member.mention}! A moderator will be with you shortly.\nType your issue here.",
             color=discord.Color.dark_blue(),
         )
-        embed.set_footer(text="Type !close to close this ticket")
+        embed.set_footer(text=f"Type {Config.PREFIX}close to close this ticket")
         await channel.send(content=member.mention, embed=embed)
         logger.info("Ticket created for %s in channel %s", member, channel.id)
         return channel

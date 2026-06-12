@@ -14,7 +14,10 @@ class Fun(commands.Cog):
         self.bot = bot
 
     @commands.command(name="8ball")
-    async def eight_ball(self, ctx: commands.Context, *, question: str) -> None:
+    async def eight_ball(self, ctx: commands.Context, *, question: str | None = None) -> None:
+        if not question:
+            await ctx.send(embed=sentinel_embed("🎱 8Ball", "Ask me a question! Example: `$8ball Will I win?`"))
+            return
         responses = [
             "It is certain.", "It is decidedly so.", "Without a doubt.",
             "Yes – definitely.", "You may rely on it.", "As I see it, yes.",
